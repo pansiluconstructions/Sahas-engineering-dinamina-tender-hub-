@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dinamina Tender Hub | දිනමිණ ටෙන්ඩර් කළමනාකරණ පුවරුව</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Sinhala & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for crisp icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Sinhala"', '"Inter"', 'sans-serif'],
+                        mono: ['"Inter"', 'monospace']
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617'
+                        },
+                        amber: {
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans Sinhala', 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .num-font {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for sleek feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: white !important;
+            }
+            .tender-card {
+                break-inside: avoid;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Executive Navigation Bar -->
+    <header class="bg-navy-900 text-white shadow-lg sticky top-0 z-40 border-b-4 border-amber-600 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Brand & Title -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-amber-600 text-white p-2.5 rounded-xl shadow-md flex items-center justify-center">
+                            <i class="fa-solid fa-helmet-safety text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">දිනමිණ ටෙන්ඩර් පුවරුව</h1>
+                                <span class="bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full">PRO EDITION</span>
+                            </div>
+                            <p class="text-xs text-slate-300">Dinamina Daily Tenders & Contractor Decision Hub</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs & Quick Actions -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="switchTab('feed')" id="tab-feed" class="tab-btn bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span>ටෙන්ඩර් පුවරුව (Feed)</span>
+                    </button>
+                    <button onclick="switchTab('admin')" id="tab-admin" class="tab-btn bg-navy-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 border border-slate-700">
+                        <i class="fa-solid fa-plus-circle text-amber-400"></i>
+                        <span>නව ටෙන්ඩර් ඇතුළත් කරන්න</span>
+                    </button>
+                    <div class="h-6 w-px bg-slate-700 mx-1 hidden sm:block"></div>
+                    <button onclick="exportCSV()" title="Download CSV Report" class="bg-navy-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg text-xs font-medium transition border border-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-csv text-emerald-400 text-sm"></i>
+                        <span class="hidden sm:inline">CSV</span>
+                    </button>
+                    <button onclick="window.print()" title="Print Summary" class="bg-navy-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg text-xs font-medium transition border border-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-print text-sky-400 text-sm"></i>
+                        <span class="hidden sm:inline">Print</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- KPI Summary Strip -->
+        <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 mb-6 no-print">
+            <div onclick="filterByDecision('ALL')" class="cursor-pointer bg-white rounded-xl p-4 shadow-sm border border-slate-200 hover:border-slate-400 transition flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500">මුළු ටෙන්ඩර් (Total)</p>
+                    <p id="stat-total" class="text-2xl font-extrabold text-navy-900 num-font mt-0.5">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+                    <i class="fa-solid fa-newspaper text-lg"></i>
+                </div>
+            </div>
+
+            <div onclick="filterByDecision('INTERESTED')" class="cursor-pointer bg-white rounded-xl p-4 shadow-sm border border-emerald-200 hover:border-emerald-500 transition flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-emerald-700">✅ දානවා (Bid)</p>
+                    <p id="stat-interested" class="text-2xl font-extrabold text-emerald-600 num-font mt-0.5">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <i class="fa-solid fa-check-double text-lg"></i>
+                </div>
+            </div>
+
+            <div onclick="filterByDecision('REVIEWING')" class="cursor-pointer bg-white rounded-xl p-4 shadow-sm border border-amber-200 hover:border-amber-500 transition flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-amber-700">🤔 සලකා බලනවා</p>
+                    <p id="stat-reviewing" class="text-2xl font-extrabold text-amber-600 num-font mt-0.5">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <i class="fa-solid fa-magnifying-glass-chart text-lg"></i>
+                </div>
+            </div>
+
+            <div onclick="filterByDecision('PENDING')" class="cursor-pointer bg-white rounded-xl p-4 shadow-sm border border-sky-200 hover:border-sky-500 transition flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-sky-700">⏳ තීරණයක් නැත</p>
+                    <p id="stat-pending" class="text-2xl font-extrabold text-sky-600 num-font mt-0.5">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+                    <i class="fa-solid fa-hourglass-half text-lg"></i>
+                </div>
+            </div>
+
+            <div onclick="filterByDecision('SKIP')" class="col-span-2 lg:col-span-1 cursor-pointer bg-white rounded-xl p-4 shadow-sm border border-rose-200 hover:border-rose-400 transition flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-rose-700">❌ අතහරිනවා (Skip)</p>
+                    <p id="stat-skip" class="text-2xl font-extrabold text-rose-600 num-font mt-0.5">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                    <i class="fa-solid fa-ban text-lg"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 1: CONTRACTOR DECISION FEED (කොන්ට්‍රැක්ටර්වරුන් සඳහා ටෙන්ඩර් පුවරුව) -->
+        <!-- ===================================================================== -->
+        <div id="view-feed" class="space-y-6">
+            
+            <!-- Quick Filter & Search Bar -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold text-navy-900 flex items-center gap-2">
+                        <i class="fa-solid fa-filter text-amber-600"></i>
+                        <span>ඉක්මන් පෙරහන (Quick Filter & Location Search)</span>
+                    </h2>
+                    <button onclick="resetFilters()" class="text-xs font-semibold text-slate-500 hover:text-amber-600 transition flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-left"></i> Reset Filters
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <!-- Search Input -->
+                    <div class="lg:col-span-2 relative">
+                        <i class="fa-solid fa-search absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" id="filter-search" oninput="renderTenders()" placeholder="ව්‍යාපෘතිය, ආයතනය හෝ නගරය සොයන්න (උදා: Kandy, School, Road)..." 
+                            class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
+                    </div>
+
+                    <!-- Province / District Filter -->
+                    <div>
+                        <select id="filter-location" onchange="renderTenders()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-amber-500 outline-none">
+                            <option value="ALL">📍 සියලුම පළාත් / දිස්ත්‍රික්ක</option>
+                            <option value="Central">මධ්‍යම පළාත (Kandy / Matale / Nuwara Eliya)</option>
+                            <option value="Western">බස්නාහිර පළාත (Colombo / Gampaha / Kalutara)</option>
+                            <option value="North Western">වයඹ පළාත (Kurunegala / Puttalam)</option>
+                            <option value="Southern">දකුණු පළාත (Galle / Matara / Hambantota)</option>
+                            <option value="Sabaragamuwa">සබරගමුව පළාත (Kegalle / Ratnapura)</option>
+                            <option value="North Central">උතුරු මැද පළාත (Anuradhapura / Polonnaruwa)</option>
+                            <option value="Uva">ඌව පළාත (Badulla / Monaragala)</option>
+                            <option value="Eastern">නැගෙනහිර පළාත (Trinco / Batticaloa / Ampara)</option>
+                            <option value="Northern">උතුරු පළාත (Jaffna / Vavuniya)</option>
+                        </select>
+                    </div>
+
+                    <!-- CIDA Grade Filter -->
+                    <div>
+                        <select id="filter-cida" onchange="renderTenders()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-amber-500 outline-none">
+                            <option value="ALL">🏗️ සියලුම CIDA ශ්‍රේණි</option>
+                            <option value="C1-C3">C1 - C3 (Mega Projects)</option>
+                            <option value="C4-C5">C4 - C5 (Medium-Large)</option>
+                            <option value="C6-C7">C6 - C7 (Medium)</option>
+                            <option value="C8-C9">C8 - C9 (Small Works)</option>
+                            <option value="EM">EM1 - EM5 (Electrical/Mech)</option>
+                            <option value="Not Specified">සඳහන් කර නැත (Not Specified)</option>
+                        </select>
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div>
+                        <select id="filter-category" onchange="renderTenders()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-amber-500 outline-none">
+                            <option value="ALL">📂 සියලුම වර්ග (All Categories)</option>
+                            <option value="Building Construction">ගොඩනැගිලි ඉදිකිරීම් (Building)</option>
+                            <option value="Road/Civil">මාර්ග සහ කාණු (Road / Civil)</option>
+                            <option value="Water Supply">ජල සම්පාදන (Water Supply)</option>
+                            <option value="Renovation">අලුත්වැඩියා (Renovation)</option>
+                            <option value="Electrical">විදුලි හා යාන්ත්‍රික (Electrical/MEP)</option>
+                            <option value="Supply">ද්‍රව්‍ය සැපයුම් (Material Supply)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Decision Status Filter Pills -->
+                <div class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-100">
+                    <span class="text-xs font-semibold text-slate-500 mr-1">තත්ත්වය (Status):</span>
+                    <button onclick="filterByDecision('ALL')" data-decision="ALL" class="decision-pill active px-3 py-1 rounded-full text-xs font-semibold bg-navy-900 text-white transition">සියල්ල (All)</button>
+                    <button onclick="filterByDecision('PENDING')" data-decision="PENDING" class="decision-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">⏳ තීරණය නොකළ (New)</button>
+                    <button onclick="filterByDecision('INTERESTED')" data-decision="INTERESTED" class="decision-pill px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition">✅ දානවා (Interested)</button>
+                    <button onclick="filterByDecision('REVIEWING')" data-decision="REVIEWING" class="decision-pill px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 transition">🤔 සලකා බලනවා</button>
+                    <button onclick="filterByDecision('SKIP')" data-decision="SKIP" class="decision-pill px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">❌ අතහරිනවා (Skip)</button>
+                </div>
+            </div>
+
+            <!-- Print Header (Visible only when printing) -->
+            <div class="hidden print:block mb-4 border-b-2 border-navy-900 pb-2">
+                <h1 class="text-2xl font-bold text-navy-900">දිනමිණ ටෙන්ඩර් සාරාංශ වාර්තාව (Dinamina Tender Summary)</h1>
+                <p class="text-sm text-slate-600" id="print-date"></p>
+            </div>
+
+            <!-- Tender Cards Grid -->
+            <div id="tender-list" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- Cards injected dynamically via JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+                <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-folder-open text-2xl"></i>
+                </div>
+                <h3 class="text-lg font-bold text-navy-900">ගැලපෙන ටෙන්ඩර් දැන්වීම් හමු නොවීය</h3>
+                <p class="text-sm text-slate-500 mt-1 mb-4">වෙනත් පෙරහනක් (Filter) භාවිතා කරන්න හෝ නව ටෙන්ඩර් දැන්වීමක් ඇතුළත් කරන්න.</p>
+                <button onclick="resetFilters()" class="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2 rounded-xl text-sm font-semibold transition">
+                    සියලුම ටෙන්ඩර් පෙන්වන්න
+                </button>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 2: ADMIN DATA ENTRY & AI TEXT EXTRACTOR (දිනමිණ ටෙන්ඩර් ඇතුළත් කිරීම) -->
+        <!-- ===================================================================== -->
+        <div id="view-admin" class="hidden space-y-6 no-print">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left Column: Smart Paste / AI Extractor -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-navy-900 text-white rounded-2xl p-5 shadow-md border border-slate-700">
+                        <div class="flex items-center gap-2.5 mb-2">
+                            <span class="bg-amber-500 text-navy-950 p-2 rounded-lg font-bold">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </span>
+                            <div>
+                                <h2 class="text-base font-bold">Smart Text Extractor</h2>
+                                <p class="text-xs text-slate-300">දිනමිණ e-Paper ටෙන්ඩර් දැන්වීම මෙහි Paste කරන්න</p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                            පුවත්පතේ ඇති ටෙන්ඩර් දැන්වීමේ කොටස Copy කර පහත කොටුවට Paste කර <b>"වැදගත් කරුණු වෙන් කරන්න (Extract)"</b> බොත්තම ඔබන්න. ස්ථානය, CIDA ශ්‍රේණිය, ඇපකර මුදල සහ අවසන් දිනය ස්වයංක්‍රීයව පිරවෙනු ඇත.
+                        </p>
+                        
+                        <textarea id="raw-tender-text" rows="9" placeholder="උදාහරණයක් ලෙස මෙහි Paste කරන්න...&#10;&#10;මහනුවර මහ නගර සභාව - ටෙන්ඩර් කැඳවීම&#10;කටුගස්තොට ප්‍රධාන මාර්ගයේ කාණු පද්ධතිය ප්‍රතිසංස්කරණය කිරීම. CIDA ශ්‍රේණිය C6 හෝ ඊට ඉහළ. ඇස්තමේන්තුගත වටිනාකම රු. 14,500,000.00. ලංසු ඇපකරය රු. 150,000.00. ටෙන්ඩර් ගාස්තුව රු. 3,500.00. 2026 දෙසැම්බර් 22 පෙ.ව. 10.30 දක්වා භාරගනු ලැබේ." 
+                            class="w-full bg-navy-800 border border-slate-600 rounded-xl p-3 text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+
+                        <div class="flex flex-wrap items-center gap-2 mt-3">
+                            <button type="button" onclick="extractTenderDetails()" class="flex-1 bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 px-4 rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-bolt"></i>
+                                <span>වැදගත් කරුණු වෙන් කරන්න (Extract)</span>
+                            </button>
+                            <button type="button" onclick="loadSampleRawText()" class="bg-navy-800 hover:bg-slate-700 text-slate-300 border border-slate-600 py-2.5 px-3 rounded-xl text-xs font-medium transition">
+                                Sample Text
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Helper Guide Card -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                        <h3 class="text-sm font-bold text-amber-900 flex items-center gap-2 mb-2">
+                            <i class="fa-solid fa-lightbulb text-amber-600"></i>
+                            <span>කොන්ට්‍රැක්ටර්වරුන්ට ඉක්මන් තීරණයක් ගැනීමට උපදෙස්:</span>
+                        </h3>
+                        <ul class="text-xs text-amber-800 space-y-1.5 list-disc pl-4">
+                            <li><b>ස්ථානය (Location):</b> දිස්ත්‍රික්කය නිවැරදිව තෝරන්න. එවිට අදාළ ප්‍රදේශයේ කොන්ට්‍රැක්ටර්වරුන්ට පහසුවෙන් Filter කළ හැක.</li>
+                            <li><b>වැදගත් කරුණු (Bullet Points):</b> දිගු ඡේද වෙනුවට ප්‍රධාන වැඩ කොටස් 2-3ක් කෙටියෙන් ඇතුළත් කරන්න.</li>
+                            <li><b>WhatsApp Share:</b> ඇතුළත් කළ සැණින් කොන්ට්‍රැක්ටර් Group එකට WhatsApp හරහා යැවිය හැක.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Right Column: Structured Tender Entry Form -->
+                <div class="lg:col-span-7">
+                    <form id="tender-form" onsubmit="saveTender(event)" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                                <i class="fa-solid fa-file-signature text-amber-600"></i>
+                                <span>ටෙන්ඩර් විස්තර තහවුරු කිරීම (Tender Details)</span>
+                            </h2>
+                            <span class="text-xs text-slate-500">* අනිවාර්ය ක්ෂේත්‍ර</span>
+                        </div>
+
+                        <!-- Row 1: Project Title -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ව්‍යාපෘතියේ නම (Tender Title / Project Name) *</label>
+                            <input type="text" id="form-title" required placeholder="උදා: මහනුවර බහුකාර්ය ගොඩනැගිල්ලේ වහලය අලුත්වැඩියා කිරීම" 
+                                class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+
+                        <!-- Row 2: Issuing Organization & Newspaper Ref -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ටෙන්ඩර් කැඳවන ආයතනය (Organization) *</label>
+                                <input type="text" id="form-org" required placeholder="උදා: මධ්‍යම පළාත් ඉංජිනේරු සේවා දෙපාර්තමේන්තුව" 
+                                    class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">දිනමිණ පත්‍ර දිනය</label>
+                                    <input type="date" id="form-paper-date" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm num-font focus:ring-2 focus:ring-amber-500 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">පිටු අංකය (Page)</label>
+                                    <input type="text" id="form-page" placeholder="උදා: පිටුව 14" 
+                                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 3: Province, District & Exact Location -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">පළාත (Province) *</label>
+                                <select id="form-province" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                                    <option value="Central">මධ්‍යම පළාත (Central)</option>
+                                    <option value="Western">බස්නාහිර පළාත (Western)</option>
+                                    <option value="North Western">වයඹ පළාත (North Western)</option>
+                                    <option value="Southern">දකුණු පළාත (Southern)</option>
+                                    <option value="Sabaragamuwa">සබරගමුව පළාත (Sabaragamuwa)</option>
+                                    <option value="North Central">උතුරු මැද පළාත (North Central)</option>
+                                    <option value="Uva">ඌව පළාත (Uva)</option>
+                                    <option value="Eastern">නැගෙනහිර පළාත (Eastern)</option>
+                                    <option value="Northern">උතුරු පළාත (Northern)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">දිස්ත්‍රික්කය (District) *</label>
+                                <input type="text" id="form-district" required placeholder="උදා: මහනුවර (Kandy)" 
+                                    class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">වැඩබිම පිහිටි ස්ථානය (Site Location)</label>
+                                <input type="text" id="form-site" placeholder="උදා: කටුගස්තොට / පේරාදෙණිය" 
+                                    class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Row 4: Category & CIDA Grade -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ව්‍යාපෘති වර්ගය (Category) *</label>
+                                <select id="form-category" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                                    <option value="Building Construction">ගොඩනැගිලි ඉදිකිරීම් (Building Construction)</option>
+                                    <option value="Road/Civil">මාර්ග සහ කාණු (Road / Civil)</option>
+                                    <option value="Water Supply">ජල සම්පාදන (Water Supply)</option>
+                                    <option value="Renovation">අලුත්වැඩියා (Renovation)</option>
+                                    <option value="Electrical">විදුලි හා යාන්ත්‍රික (Electrical/MEP)</option>
+                                    <option value="Supply">ද්‍රව්‍ය සැපයුම් (Material Supply)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">අවශ්‍ය CIDA ශ්‍රේණිය (CIDA Grade) *</label>
+                                <select id="form-cida" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-amber-500 outline-none">
+                                    <option value="C1">C1 (සීමාවක් නැත)</option>
+                                    <option value="C2">C2 (රු. මිලියන 1500 දක්වා)</option>
+                                    <option value="C3">C3 (රු. මිලියන 600 දක්වා)</option>
+                                    <option value="C4">C4 (රු. මිලියන 300 දක්වා)</option>
+                                    <option value="C5">C5 (රු. මිලියන 150 දක්වා)</option>
+                                    <option value="C6" selected>C6 (රු. මිලියන 50 දක්වා)</option>
+                                    <option value="C7">C7 (රු. මිලියන 25 දක්වා)</option>
+                                    <option value="C8">C8 (රු. මිලියන 10 දක්වා)</option>
+                                    <option value="C9">C9 (රු. මිලියන 05 දක්වා)</option>
+                                    <option value="EM1">EM1 (Electrical/Mech)</option>
+                                    <option value="EM2">EM2 (Electrical/Mech)</option>
+                                    <option value="EM3">EM3 (Electrical/Mech)</option>
+                                    <option value="Not Specified">සඳහන් කර නැත (Not Specified)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Row 5: Financials & Closing Date -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ඇස්තමේන්තු වටිනාකම (Est. Cost - LKR)</label>
+                                <input type="text" id="form-cost" placeholder="උදා: රු. මිලියන 14.5" 
+                                    class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm num-font focus:ring-2 focus:ring-amber-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ලංසු ඇපකරය (Bid Security - LKR) *</label>
+                                <input type="text" id="form-security" required placeholder="උදා: රු. 150,000" 
+                                    class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm num-font focus:ring-2 focus:ring-amber-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ටෙන්ඩර් පත්‍ර ගාස්තුව (Doc Fee)</label>
+                                <input type="text" id="form-fee" placeholder="උදා: රු. 3,500" 
+                                    class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm num-font focus:ring-2 focus:ring-amber-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ටෙන්ඩර් අවසන් දිනය (Closing Date) *</label>
+                                <input type="date" id="form-closing-date" required 
+                                    class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm num-font focus:ring-2 focus:ring-amber-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">අවසන් වේලාව (Closing Time)</label>
+                                <input type="text" id="form-closing-time" value="පෙ.ව. 10.30 (10:30 AM)" 
+                                    class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Row 6: Key Scope Bullet Points -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">වැදගත් කරුණු / වැඩ කොටස් (Key Scope Summary - පේළියකට එක බැගින්) *</label>
+                            <textarea id="form-scope" rows="3" required placeholder="• මීටර් 450ක කොන්ක්‍රීට් කාණු පද්ධතිය ඉදිකිරීම&#10;• පැරණි බෝක්කු 2ක් පුළුල් කිරීම&#10;• වැඩ නිම කිරීමේ කාලය දින 90කි" 
+                                class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="pt-2 flex items-center justify-end gap-3">
+                            <button type="button" onclick="switchTab('feed')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                                අවලංගු කරන්න
+                            </button>
+                            <button type="submit" class="bg-navy-900 hover:bg-navy-800 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow-md transition flex items-center gap-2">
+                                <i class="fa-solid fa-paper-plane text-amber-400"></i>
+                                <span>ටෙන්ඩරය පුවරුවට එක් කරන්න</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <p>© 2026 <b>Dinamina Tender Hub</b> — කොන්ට්‍රැක්ටර්වරුන් සඳහා විශේෂිත ටෙන්ඩර් කළමනාකරණ පද්ධතිය.</p>
+            <div class="flex items-center gap-4">
+                <button onclick="resetDemoData()" class="text-slate-400 hover:text-rose-600 underline transition">Reset Demo Data</button>
+                <span class="num-font">Ref Date: Dec 10, 2026</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // Reference Current Date (Dec 10, 2026)
+        const TODAY_STR = '2026-12-10';
+        const TODAY_DATE = new Date('2026-12-10T00:00:00');
+
+        // Pre-loaded Realistic Sri Lankan Construction Tenders (Dec 2026)
+        const DEFAULT_TENDERS = [
+            {
+                id: 'TND-2026-101',
+                title: 'කටුගස්තොට - කුරුණෑගල මාර්ගයේ කාණු පද්ධතිය සහ පැති බැමි ඉදිකිරීම',
+                org: 'මහනුවර මහ නගර සභාව (Kandy Municipal Council)',
+                province: 'Central',
+                district: 'මහනුවර (Kandy)',
+                site: 'කටුගස්තොට නගර සීමාව',
+                category: 'Road/Civil',
+                cida: 'C6',
+                cost: 'රු. මිලියන 18.5',
+                security: 'රු. 185,000',
+                fee: 'රු. 3,500',
+                closingDate: '2026-12-15',
+                closingTime: 'පෙ.ව. 10.30',
+                paperDate: '2026-12-10',
+                page: 'පිටුව 14',
+                scope: [
+                    'මීටර් 650ක ශක්තිමත් කොන්ක්‍රීට් කාණු පද්ධතිය ඉදිකිරීම',
+                    'ගලින් බඳින ලද රැඳවුම් බැමි (Retaining Walls) මීටර් 120ක්',
+                    'ව්‍යාපෘති කාලය: දින 120 (මාස 04)'
+                ],
+                decision: 'INTERESTED'
+            },
+            {
+                id: 'TND-2026-102',
+                title: 'මධ්‍යම පළාත් පාසල් 03ක විද්‍යාගාර ගොඩනැගිලි නවීකරණය සහ වහල අලුත්වැඩියාව',
+                org: 'මධ්‍යම පළාත් අධ්‍යාපන දෙපාර්තමේන්තුව',
+                province: 'Central',
+                district: 'මාතලේ (Matale)',
+                site: 'මාතලේ සහ උකුවෙල කලාපය',
+                category: 'Renovation',
+                cida: 'C7',
+                cost: 'රු. මිලියන 9.2',
+                security: 'රු. 95,000',
+                fee: 'රු. 2,500',
+                closingDate: '2026-12-18',
+                closingTime: 'ප.ව. 02.00',
+                paperDate: '2026-12-10',
+                page: 'පිටුව 15',
+                scope: [
+                    'පැරණි ඇස්බැස්ටස් වහල ඉවත් කර Zn/Al තහඩු සෙවිලි කිරීම',
+                    'විද්‍යාගාර මේස, ජල කරාම සහ වයරින් පද්ධතිය අලුත්වැඩියාව',
+                    'පූර්ව ලංසු පරීක්ෂාව (Site Visit) දෙසැ. 14 පෙ.ව. 10.00ට'
+                ],
+                decision: 'PENDING'
+            },
+            {
+                id: 'TND-2026-103',
+                title: 'NAITA පුහුණු මධ්‍යස්ථානයේ නව යාන්ත්‍රික වැඩපොළ (Workshop) ඉදිකිරීම',
+                org: 'ජාතික ආධුනිකත්ව සහ කාර්මික පුහුණු කිරීමේ අධිකාරිය (NAITA)',
+                province: 'Western',
+                district: 'කොළඹ (Colombo)',
+                site: 'රාජගිරිය / වැලිකඩ',
+                category: 'Building Construction',
+                cida: 'C5',
+                cost: 'රු. මිලියන 42.0',
+                security: 'රු. 420,000',
+                fee: 'රු. 5,000',
+                closingDate: '2026-12-23',
+                closingTime: 'පෙ.ව. 11.00',
+                paperDate: '2026-12-10',
+                page: 'පිටුව 12',
+                scope: [
+                    'වර්ග අඩි 6,500ක දෙමහල් වානේ සහ කොන්ක්‍රීට් වැඩපොළ ගොඩනැගිල්ල',
+                    'තෙකලා විදුලි පද්ධතිය (3-Phase Power) සහ Heavy-duty බිම් සැකසීම',
+                    'CIDA C5 හෝ ඊට ඉහළ ශ්‍රේණිය අනිවාර්ය වේ'
+                ],
+                decision: 'REVIEWING'
+            },
+            {
+                id: 'TND-2026-104',
+                title: 'කුරුණෑගල ප්‍රාදේශීය ජල සම්පාදන යෝජනා ක්‍රමයේ නල එළීම සහ පොම්පාගාරය',
+                org: 'ජාතික ජල සම්පාදන හා ජලාපවහන මණ්ඩලය (NWSDB)',
+                province: 'North Western',
+                district: 'කුරුණෑගල (Kurunegala)',
+                site: 'මාවතගම සහ පොල්ගහවෙල',
+                category: 'Water Supply',
+                cida: 'C6',
+                cost: 'රු. මිලියන 24.8',
+                security: 'රු. 250,000',
+                fee: 'රු. 4,000',
+                closingDate: '2026-12-28',
+                closingTime: 'ප.ව. 02.30',
+                paperDate: '2026-12-09',
+                page: 'පිටුව 16',
+                scope: [
+                    'කි.මී. 3.2ක 110mm PVC ජල නල එළීම (Trenching & Laying)',
+                    'නව පොම්පාගාර කුටිය සහ 50,000L ජල ටැංකිය ඉදිකිරීම',
+                    'අදාළ PVC නල මණ්ඩලය මගින් සපයනු ලැබේ (Labour + Civil Only)'
+                ],
+                decision: 'PENDING'
+            },
+            {
+                id: 'TND-2026-105',
+                title: 'දිස්ත්‍රික් ලේකම් කාර්යාලයේ නව පරිපාලන අංශය Partition සහ AC කිරීම',
+                org: 'කළුතර දිස්ත්‍රික් ලේකම් කාර්යාලය',
+                province: 'Western',
+                district: 'කළුතර (Kalutara)',
+                site: 'කළුතර නගරය',
+                category: 'Electrical',
+                cida: 'EM3',
+                cost: 'රු. මිලියන 6.4',
+                security: 'රු. 65,000',
+                fee: 'රු. 2,000',
+                closingDate: '2026-12-13',
+                closingTime: 'පෙ.ව. 10.00',
+                paperDate: '2026-12-08',
+                page: 'පිටුව 11',
+                scope: [
+                    'ඇලුමිනියම් සහ වීදුරු Partition වර්ග අඩි 2,200ක් සවිකිරීම',
+                    '24,000 BTU Inverter වායු සමීකරණ 06ක් සැපයීම සහ සවිකිරීම',
+                    'Network cabling සහ LED පැනල් ලයිට් පද්ධතිය'
+                ],
+                decision: 'SKIP'
+            }
+        ];
+
+        // State Management
+        let tenders = [];
+        let currentDecisionFilter = 'ALL';
+
+        // Initialize App on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTenders();
+            document.getElementById('form-paper-date').value = TODAY_STR;
+            document.getElementById('print-date').textContent = `මුද්‍රිත දිනය: 2026 දෙසැම්බර් 10 | සකස් කළේ: Dinamina Tender Hub`;
+            renderTenders();
+            updateStats();
+        });
+
+        function loadTenders() {
+            const saved = localStorage.getItem('dinamina_tenders_v1');
+            if (saved) {
+                try {
+                    tenders = JSON.parse(saved);
+                } catch (e) {
+                    tenders = [...DEFAULT_TENDERS];
+                }
+            } else {
+                tenders = [...DEFAULT_TENDERS];
+                saveToStorage();
+            }
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('dinamina_tenders_v1', JSON.stringify(tenders));
+            updateStats();
+        }
+
+        function resetDemoData() {
+            tenders = [...DEFAULT_TENDERS];
+            saveToStorage();
+            renderTenders();
+            showToast('පෙරනිමි දත්ත (Demo Data) නැවත පිහිටුවන ලදී.', 'info');
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            const feedView = document.getElementById('view-feed');
+            const adminView = document.getElementById('view-admin');
+            const tabFeedBtn = document.getElementById('tab-feed');
+            const tabAdminBtn = document.getElementById('tab-admin');
+
+            if (tabName === 'feed') {
+                feedView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                tabFeedBtn.className = 'tab-btn bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition flex items-center gap-2';
+                tabAdminBtn.className = 'tab-btn bg-navy-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 border border-slate-700';
+                renderTenders();
+            } else {
+                feedView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                tabAdminBtn.className = 'tab-btn bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition flex items-center gap-2';
+                tabFeedBtn.className = 'tab-btn bg-navy-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 border border-slate-700';
+            }
+        }
+
+        // Calculate Days Remaining & Countdown Badge
+        function getCountdownInfo(closingDateStr) {
+            if (!closingDateStr) return { text: 'දිනයක් නැත', badgeClass: 'bg-slate-100 text-slate-700', urgent: false };
+            const closing = new Date(closingDateStr + 'T00:00:00');
+            const diffTime = closing - TODAY_DATE;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays < 0) {
+                return { text: 'කාලය අවසන් (Closed)', badgeClass: 'bg-slate-200 text-slate-600', urgent: false };
+            } else if (diffDays === 0) {
+                return { text: '🔥 අද අවසන් වේ! (Today)', badgeClass: 'bg-rose-600 text-white animate-pulse', urgent: true };
+            } else if (diffDays <= 4) {
+                return { text: `⚠️ තව දින ${diffDays}යි (Urgent)`, badgeClass: 'bg-rose-100 text-rose-800 border border-rose-300', urgent: true };
+            } else if (diffDays <= 10) {
+                return { text: `⏳ තව දින ${diffDays}යි`, badgeClass: 'bg-amber-100 text-amber-800 border border-amber-300', urgent: false };
+            } else {
+                return { text: `📅 තව දින ${diffDays}යි`, badgeClass: 'bg-sky-100 text-sky-800 border border-sky-200', urgent: false };
+            }
+        }
+
+        // Province Sinhala Label Helper
+        function getProvinceLabel(prov) {
+            const map = {
+                'Central': 'මධ්‍යම පළාත',
+                'Western': 'බස්නාහිර පළාත',
+                'North Western': 'වයඹ පළාත',
+                'Southern': 'දකුණු පළාත',
+                'Sabaragamuwa': 'සබරගමුව පළාත',
+                'North Central': 'උතුරු මැද පළාත',
+                'Uva': 'ඌව පළාත',
+                'Eastern': 'නැගෙනහිර පළාත',
+                'Northern': 'උතුරු පළාත'
+            };
+            return map[prov] || prov;
+        }
+
+        // Update Dashboard Stats
+        function updateStats() {
+            document.getElementById('stat-total').textContent = tenders.length;
+            document.getElementById('stat-interested').textContent = tenders.filter(t => t.decision === 'INTERESTED').length;
+            document.getElementById('stat-reviewing').textContent = tenders.filter(t => t.decision === 'REVIEWING').length;
+            document.getElementById('stat-pending').textContent = tenders.filter(t => t.decision === 'PENDING').length;
+            document.getElementById('stat-skip').textContent = tenders.filter(t => t.decision === 'SKIP').length;
+        }
+
+        // Filter Handlers
+        function filterByDecision(decision) {
+            currentDecisionFilter = decision;
+            document.querySelectorAll('.decision-pill').forEach(btn => {
+                if (btn.dataset.decision === decision) {
+                    btn.classList.add('ring-2', 'ring-offset-1', 'ring-navy-900', 'font-bold');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-offset-1', 'ring-navy-900', 'font-bold');
+                }
+            });
+            renderTenders();
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-location').value = 'ALL';
+            document.getElementById('filter-cida').value = 'ALL';
+            document.getElementById('filter-category').value = 'ALL';
+            filterByDecision('ALL');
+        }
+
+        // Render Tender Cards
+        function renderTenders() {
+            const listEl = document.getElementById('tender-list');
+            const emptyEl = document.getElementById('empty-state');
+
+            const searchVal = document.getElementById('filter-search').value.toLowerCase().trim();
+            const locVal = document.getElementById('filter-location').value;
+            const cidaVal = document.getElementById('filter-cida').value;
+            const catVal = document.getElementById('filter-category').value;
+
+            const filtered = tenders.filter(t => {
+                // Decision filter
+                if (currentDecisionFilter !== 'ALL' && t.decision !== currentDecisionFilter) return false;
+                // Location filter
+                if (locVal !== 'ALL' && t.province !== locVal) return false;
+                // Category filter
+                if (catVal !== 'ALL' && t.category !== catVal) return false;
+                // CIDA Grade group filter
+                if (cidaVal !== 'ALL') {
+                    if (cidaVal === 'C1-C3' && !['C1', 'C2', 'C3'].includes(t.cida)) return false;
+                    if (cidaVal === 'C4-C5' && !['C4', 'C5'].includes(t.cida)) return false;
+                    if (cidaVal === 'C6-C7' && !['C6', 'C7'].includes(t.cida)) return false;
+                    if (cidaVal === 'C8-C9' && !['C8', 'C9'].includes(t.cida)) return false;
+                    if (cidaVal === 'EM' && !t.cida.startsWith('EM')) return false;
+                    if (cidaVal === 'Not Specified' && t.cida !== 'Not Specified') return false;
+                }
+                // Keyword Search
+                if (searchVal) {
+                    const haystack = `${t.title} ${t.org} ${t.district} ${t.site} ${t.province} ${t.cida} ${t.scope.join(' ')}`.toLowerCase();
+                    if (!haystack.includes(searchVal)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            listEl.innerHTML = filtered.map(t => createTenderCardHTML(t)).join('');
+        }
+
+        // Build Individual Scannable Card HTML
+        function createTenderCardHTML(t) {
+            const countdown = getCountdownInfo(t.closingDate);
+            const provSinhala = getProvinceLabel(t.province);
+
+            // Card border highlight based on decision
+            let cardBorder = 'border-slate-200';
+            let statusBanner = '';
+            if (t.decision === 'INTERESTED') {
+                cardBorder = 'border-emerald-500 ring-1 ring-emerald-500/30';
+                statusBanner = `<span class="bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1"><i class="fa-solid fa-check"></i> දානවා (BIDDING)</span>`;
+            } else if (t.decision === 'REVIEWING') {
+                cardBorder = 'border-amber-400 ring-1 ring-amber-400/30';
+                statusBanner = `<span class="bg-amber-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1"><i class="fa-solid fa-eye"></i> සලකා බලනවා</span>`;
+            } else if (t.decision === 'SKIP') {
+                cardBorder = 'border-slate-300 opacity-75';
+                statusBanner = `<span class="bg-rose-100 text-rose-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1"><i class="fa-solid fa-xmark"></i> අතහැරියා (SKIPPED)</span>`;
+            } else {
+                statusBanner = `<span class="bg-sky-100 text-sky-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">නව දැන්වීමක් (NEW)</span>`;
+            }
+
+            const scopeItemsHTML = t.scope.map(item => `
+                <li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700">
+                    <i class="fa-solid fa-circle-check text-amber-600 mt-1 text-xs shrink-0"></i>
+                    <span>${escapeHTML(item)}</span>
+                </li>
+            `).join('');
+
+            return `
+            <article class="tender-card bg-white rounded-2xl shadow-sm hover:shadow-md transition border-2 ${cardBorder} flex flex-col justify-between overflow-hidden">
+                <div>
+                    <!-- Top Meta Strip: Newspaper Ref + Countdown + Status -->
+                    <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-xs text-slate-500 font-medium">
+                            <span class="bg-navy-900 text-white px-2 py-0.5 rounded text-[11px] font-semibold">දිනමිණ</span>
+                            <span class="num-font">${escapeHTML(t.paperDate || TODAY_STR)}</span>
+                            ${t.page ? `<span>• ${escapeHTML(t.page)}</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${countdown.badgeClass}">
+                                ${countdown.text}
+                            </span>
+                            ${statusBanner}
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-4 sm:p-5">
+                        <!-- Prominent Location & CIDA Grade Badges (10-Second Scan Zone) -->
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-900 border border-amber-300 px-3 py-1 rounded-lg text-xs font-bold">
+                                <i class="fa-solid fa-location-dot text-amber-600"></i>
+                                <span>${escapeHTML(provSinhala)} — ${escapeHTML(t.district)}</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 bg-navy-900 text-white px-3 py-1 rounded-lg text-xs font-bold num-font">
+                                <i class="fa-solid fa-medal text-amber-400"></i>
+                                <span>CIDA: ${escapeHTML(t.cida)}</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1 bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold">
+                                ${escapeHTML(t.category)}
+                            </span>
+                        </div>
+
+                        <!-- Tender Title & Organization -->
+                        <h3 class="text-base sm:text-lg font-extrabold text-navy-900 leading-snug mb-1.5">
+                            ${escapeHTML(t.title)}
+                        </h3>
+                        <p class="text-xs sm:text-sm font-semibold text-slate-600 flex items-center gap-1.5 mb-1">
+                            <i class="fa-solid fa-building-columns text-slate-400"></i>
+                            <span>${escapeHTML(t.org)}</span>
+                        </p>
+                        ${t.site ? `
+                        <p class="text-xs text-slate-500 flex items-center gap-1.5 mb-3">
+                            <i class="fa-solid fa-map-pin text-rose-500"></i>
+                            <span>වැඩබිම (Site): <b>${escapeHTML(t.site)}</b></span>
+                        </p>` : '<div class="mb-3"></div>'}
+
+                        <!-- Key Financials & Closing Box -->
+                        <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-3 border border-slate-200/80 mb-4">
+                            <div>
+                                <p class="text-[11px] font-medium text-slate-500">ඇස්තමේන්තුව (Est.)</p>
+                                <p class="text-xs sm:text-sm font-extrabold text-navy-900 num-font mt-0.5">${escapeHTML(t.cost || 'සඳහන් නැත')}</p>
+                            </div>
+                            <div class="border-l border-slate-200 pl-2.5">
+                                <p class="text-[11px] font-medium text-slate-500">ලංසු ඇපකරය (Bond)</p>
+                                <p class="text-xs sm:text-sm font-extrabold text-amber-700 num-font mt-0.5">${escapeHTML(t.security)}</p>
+                            </div>
+                            <div class="border-l border-slate-200 pl-2.5">
+                                <p class="text-[11px] font-medium text-slate-500">අවසන් දිනය (Close)</p>
+                                <p class="text-xs sm:text-sm font-extrabold text-rose-700 num-font mt-0.5">${escapeHTML(t.closingDate)}</p>
+                                <p class="text-[10px] text-slate-500">${escapeHTML(t.closingTime || '')}</p>
+                            </div>
+                        </div>
+
+                        <!-- Bulleted Key Scope Summary -->
+                        <div class="space-y-1.5">
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">වැදගත් කරුණු (Key Scope):</p>
+                            <ul class="space-y-1">
+                                ${scopeItemsHTML}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Footer: Contractor Decision Buttons + One-Click WhatsApp Share -->
+                <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 space-y-2.5 no-print">
+                    <!-- Decision Action Row -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setDecision('${t.id}', 'INTERESTED')" 
+                            class="py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 border ${t.decision === 'INTERESTED' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-200'}">
+                            <span>✅ දානවා</span>
+                        </button>
+                        <button onclick="setDecision('${t.id}', 'REVIEWING')" 
+                            class="py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 border ${t.decision === 'REVIEWING' ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-white hover:bg-amber-50 text-amber-700 border-amber-200'}">
+                            <span>🤔 සලකා බලනවා</span>
+                        </button>
+                        <button onclick="setDecision('${t.id}', 'SKIP')" 
+                            class="py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1 border ${t.decision === 'SKIP' ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-white hover:bg-rose-50 text-rose-700 border-rose-200'}">
+                            <span>❌ අතහරිනවා</span>
+                        </button>
+                    </div>
+
+                    <!-- WhatsApp Share & Copy Summary Row -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="shareWhatsApp('${t.id}')" 
+                            class="flex-1 bg-[#059669] hover:bg-[#047857] text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-brands fa-whatsapp text-base"></i>
+                            <span>WhatsApp මගින් යවන්න</span>
+                        </button>
+                        <button onclick="copySummary('${t.id}')" title="Copy Summary Text"
+                            class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold py-2.5 px-3.5 rounded-xl text-xs transition flex items-center gap-1.5">
+                            <i class="fa-regular fa-copy"></i>
+                            <span class="hidden sm:inline">Copy</span>
+                        </button>
+                        <button onclick="deleteTender('${t.id}')" title="Delete Tender"
+                            class="bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 py-2.5 px-3 rounded-xl text-xs transition">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            </article>
+            `;
+        }
+
+        // Contractor Decision Action
+        function setDecision(id, decision) {
+            const idx = tenders.findIndex(t => t.id === id);
+            if (idx !== -1) {
+                tenders[idx].decision = decision;
+                saveToStorage();
+                renderTenders();
+                
+                const labels = {
+                    'INTERESTED': '✅ "ටෙන්ඩරය දානවා" ලෙස සටහන් විය!',
+                    'REVIEWING': '🤔 "සලකා බලනවා" ලෙස සටහන් විය.',
+                    'SKIP': '❌ "අතහරිනවා" ලෙස සටහන් විය.'
+                };
+                showToast(labels[decision], decision === 'INTERESTED' ? 'success' : 'info');
+            }
+        }
+
+        // Format Crisp Bilingual WhatsApp Summary
+        function buildWhatsAppMessage(t) {
+            const provSinhala = getProvinceLabel(t.province);
+            const scopeBullets = t.scope.map(s => `▪️ ${s}`).join('\n');
+            return `🏗️ *නව ටෙන්ඩර් දැන්වීම (දිනමිණ පුවත්පත)*
+------------------------------------
+📌 *ව්‍යාපෘතිය:* ${t.title}
+
+🏢 *ආයතනය:* ${t.org}
+📍 *ප්‍රදේශය:* ${provSinhala} - ${t.district} ${t.site ? `(${t.site})` : ''}
+🏅 *CIDA ශ්‍රේණිය:* ${t.cida}
+📂 *වර්ගය:* ${t.category}
+
+💰 *ඇස්තමේන්තුව:* ${t.cost || 'සඳහන් නැත'}
+🛡️ *ලංසු ඇපකරය (Bid Bond):* ${t.security}
+📄 *පත්‍රිකා ගාස්තුව:* ${t.fee || 'සඳහන් නැත'}
+⏰ *අවසන් දිනය:* ${t.closingDate} (${t.closingTime || ''})
+
+📋 *වැදගත් කරුණු:*
+${scopeBullets}
+
+📰 _මූලාශ්‍රය: දිනමිණ (${t.paperDate} - ${t.page || ''})_`;
+        }
+
+        // One-Click WhatsApp Share
+        function shareWhatsApp(id) {
+            const t = tenders.find(item => item.id === id);
+            if (!t) return;
+            const message = buildWhatsAppMessage(t);
+            const encoded = encodeURIComponent(message);
+            window.open(`https://wa.me/?text=${encoded}`, '_blank');
+        }
+
+        // Copy Summary to Clipboard (using execCommand fallback for iframe safety)
+        function copySummary(id) {
+            const t = tenders.find(item => item.id === id);
+            if (!t) return;
+            const text = buildWhatsAppMessage(t);
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('📋 ටෙන්ඩර් සාරාංශය Copy විය! දැන් WhatsApp හි Paste කළ හැක.', 'success');
+            } catch (err) {
+                showToast('Copy කිරීමට නොහැකි විය.', 'error');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Delete Tender
+        function deleteTender(id) {
+            tenders = tenders.filter(t => t.id !== id);
+            saveToStorage();
+            renderTenders();
+            showToast('ටෙන්ඩර් දැන්වීම ඉවත් කරන ලදී.', 'info');
+        }
+
+        // =========================================================================
+        // SMART TEXT EXTRACTOR (Rule-based Sinhala/English Newspaper Parser)
+        // =========================================================================
+        function loadSampleRawText() {
+            document.getElementById('raw-tender-text').value = `පේරාදෙණිය විශ්වවිද්‍යාලය - ටෙන්ඩර් කැඳවීම
+ඉංජිනේරු පීඨයේ නව දේශන ශාලා ගොඩනැගිල්ලේ විදුලි සෝපාන සහ වායු සමීකරණ පද්ධතිය සවිකිරීම.
+පිහිටි ස්ථානය: පේරාදෙණිය, මහනුවර.
+CIDA ශ්‍රේණිය: C5 හෝ EM2 ශ්‍රේණිය.
+ඇස්තමේන්තුගත වටිනාකම රු. 32,000,000.00 (රු. මිලියන 32).
+ලංසු ඇපකරය (Bid Security) රු. 320,000.00 කි.
+ටෙන්ඩර් පත්‍රිකා ගාස්තුව රු. 4,500.00.
+ටෙන්ඩර් භාරගැනීම 2026-12-26 පෙ.ව. 10.30 දක්වා සිදු කෙරේ.
+වැඩ නිම කිරීමේ කාලය දින 150කි.`;
+            showToast('නියැදි දැන්වීම ඇතුළත් විය. දැන් "Extract" ඔබන්න.', 'info');
+        }
+
+        function extractTenderDetails() {
+            const raw = document.getElementById('raw-tender-text').value.trim();
+            if (!raw) {
+                showToast('කරුණාකර පළමුව ටෙන්ඩර් දැන්වීමේ පෙළ (Text) මෙහි Paste කරන්න.', 'error');
+                return;
+            }
+
+            const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+
+            // 1. Extract Organization & Title from first two lines
+            if (lines.length > 0) {
+                document.getElementById('form-org').value = lines[0].replace(/[-–]?\s*ටෙන්ඩර් කැඳවීම.*/i, '').trim();
+            }
+            if (lines.length > 1) {
+                document.getElementById('form-title').value = lines[1];
+            }
+
+            // 2. Detect District & Province
+            const districtMap = [
+                { keys: ['මහනුවර', 'kandy', 'පේරාදෙණිය', 'කටුගස්තොට', 'ගම්පොල'], prov: 'Central', dist: 'මහනුවර (Kandy)' },
+                { keys: ['මාතලේ', 'matale', 'දඹුල්ල'], prov: 'Central', dist: 'මාතලේ (Matale)' },
+                { keys: ['නුවරඑළිය', 'nuwara eliya', 'හැටන්'], prov: 'Central', dist: 'නුවරඑළිය (Nuwara Eliya)' },
+                { keys: ['කොළඹ', 'colombo', 'රාජගිරිය', 'මොරටුව', 'දෙහිවල'], prov: 'Western', dist: 'කොළඹ (Colombo)' },
+                { keys: ['ගම්පහ', 'gampaha', 'මීගමුව', 'කැලණිය'], prov: 'Western', dist: 'ගම්පහ (Gampaha)' },
+                { keys: ['කළුතර', 'kalutara', 'පානදුර', 'හොරණ'], prov: 'Western', dist: 'කළුතර (Kalutara)' },
+                { keys: ['කුරුණෑගල', 'kurunegala', 'කුලියාපිටිය'], prov: 'North Western', dist: 'කුරුණෑගල (Kurunegala)' },
+                { keys: ['ගාල්ල', 'galle', 'අම්බලන්ගොඩ'], prov: 'Southern', dist: 'ගාල්ල (Galle)' },
+                { keys: ['මාතර', 'matara', 'වැලිගම'], prov: 'Southern', dist: 'මාතර (Matara)' },
+                { keys: ['අනුරාධපුර', 'anuradhapura'], prov: 'North Central', dist: 'අනුරාධපුර (Anuradhapura)' },
+                { keys: ['රත්නපුර', 'ratnapura'], prov: 'Sabaragamuwa', dist: 'රත්නපුර (Ratnapura)' },
+                { keys: ['කෑගල්ල', 'kegalle'], prov: 'Sabaragamuwa', dist: 'කෑගල්ල (Kegalle)' },
+                { keys: ['බදුල්ල', 'badulla', 'බණ්ඩාරවෙල'], prov: 'Uva', dist: 'බදුල්ල (Badulla)' }
+            ];
+
+            const lowerRaw = raw.toLowerCase();
+            for (const entry of districtMap) {
+                if (entry.keys.some(k => lowerRaw.includes(k))) {
+                    document.getElementById('form-province').value = entry.prov;
+                    document.getElementById('form-district').value = entry.dist;
+                    break;
+                }
+            }
+
+            // 3. Extract CIDA Grade (C1-C9 or EM1-EM5)
+            const cidaMatch = raw.match(/\b(C[1-9]|EM[1-5])\b/i);
+            if (cidaMatch) {
+                document.getElementById('form-cida').value = cidaMatch[1].toUpperCase();
+            }
+
+            // 4. Extract Category keywords
+            if (lowerRaw.includes('මාර්ග') || lowerRaw.includes('කාණු') || lowerRaw.includes('road') || lowerRaw.includes('drain')) {
+                document.getElementById('form-category').value = 'Road/Civil';
+            } else if (lowerRaw.includes('ජල') || lowerRaw.includes('water') || lowerRaw.includes('නල')) {
+                document.getElementById('form-category').value = 'Water Supply';
+            } else if (lowerRaw.includes('විදුලි') || lowerRaw.includes('වායු සමීකරණ') || lowerRaw.includes('electrical')) {
+                document.getElementById('form-category').value = 'Electrical';
+            } else if (lowerRaw.includes('අලුත්වැඩියා') || lowerRaw.includes('නවීකරණ') || lowerRaw.includes('renovation')) {
+                document.getElementById('form-category').value = 'Renovation';
+            } else if (lowerRaw.includes('ගොඩනැගිලි') || lowerRaw.includes('building')) {
+                document.getElementById('form-category').value = 'Building Construction';
+            }
+
+            // 5. Extract Monetary Amounts (Estimated Cost, Bid Security, Doc Fee)
+            const estMatch = raw.match(/(?:ඇස්තමේන්තු[^\d]*|estimated[^\d]*)(?:රු\.?|Rs\.?|LKR)?\s*([\d,]+(?:\.\d+)?(?:\s*මිලියන)?)/i);
+            if (estMatch) {
+                document.getElementById('form-cost').value = 'රු. ' + estMatch[1].trim();
+            }
+
+            const bondMatch = raw.match(/(?:ඇපකරය|bid\s*security|bond)[^\d]*(?:රු\.?|Rs\.?|LKR)?\s*([\d,]+(?:\.\d+)?)/i);
+            if (bondMatch) {
+                document.getElementById('form-security').value = 'රු. ' + bondMatch[1].trim();
+            }
+
+            const feeMatch = raw.match(/(?:ගාස්තුව|fee)[^\d]*(?:රු\.?|Rs\.?|LKR)?\s*([\d,]+(?:\.\d+)?)/i);
+            if (feeMatch) {
+                document.getElementById('form-fee').value = 'රු. ' + feeMatch[1].trim();
+            }
+
+            // 6. Extract Closing Date (YYYY-MM-DD)
+            const dateMatch = raw.match(/(202\d[-/.]\d{1,2}[-/.]\d{1,2})/);
+            if (dateMatch) {
+                document.getElementById('form-closing-date').value = dateMatch[1].replace(/[/.]/g, '-');
+            }
+
+            // 7. Build concise bullet points from remaining lines
+            const summaryLines = lines.slice(1, 5).map(l => `• ${l}`).join('\n');
+            document.getElementById('form-scope').value = summaryLines;
+
+            showToast('✨ වැදගත් තොරතුරු සාර්ථකව වෙන් කරගන්නා ලදී! කරුණාකර පරීක්ෂා කර Save කරන්න.', 'success');
+        }
+
+        // Save New Tender Form
+        function saveTender(e) {
+            e.preventDefault();
+            const scopeRaw = document.getElementById('form-scope').value.trim();
+            const scopeArr = scopeRaw.split('\n').map(s => s.replace(/^[•\-*▪]\s*/, '').trim()).filter(Boolean);
+
+            const newTender = {
+                id: 'TND-' + Date.now().toString().slice(-5),
+                title: document.getElementById('form-title').value.trim(),
+                org: document.getElementById('form-org').value.trim(),
+                province: document.getElementById('form-province').value,
+                district: document.getElementById('form-district').value.trim(),
+                site: document.getElementById('form-site').value.trim(),
+                category: document.getElementById('form-category').value,
+                cida: document.getElementById('form-cida').value,
+                cost: document.getElementById('form-cost').value.trim(),
+                security: document.getElementById('form-security').value.trim(),
+                fee: document.getElementById('form-fee').value.trim(),
+                closingDate: document.getElementById('form-closing-date').value,
+                closingTime: document.getElementById('form-closing-time').value.trim(),
+                paperDate: document.getElementById('form-paper-date').value || TODAY_STR,
+                page: document.getElementById('form-page').value.trim(),
+                scope: scopeArr.length ? scopeArr : ['විස්තර සඳහා දැන්වීම බලන්න'],
+                decision: 'PENDING'
+            };
+
+            tenders.unshift(newTender);
+            saveToStorage();
+            document.getElementById('tender-form').reset();
+            document.getElementById('raw-tender-text').value = '';
+            document.getElementById('form-paper-date').value = TODAY_STR;
+
+            showToast('🎉 නව ටෙන්ඩරය පුවරුවට එක් විය! දැන් WhatsApp මගින් යැවිය හැක.', 'success');
+            switchTab('feed');
+        }
+
+        // Export CSV Report
+        function exportCSV() {
+            if (tenders.length === 0) return;
+            const headers = ['ID', 'Decision', 'Title', 'Organization', 'Province', 'District', 'Category', 'CIDA Grade', 'Est Cost', 'Bid Security', 'Closing Date', 'Paper Date'];
+            const rows = tenders.map(t => [
+                t.id,
+                t.decision,
+                `"${t.title.replace(/"/g, '""')}"`,
+                `"${t.org.replace(/"/g, '""')}"`,
+                t.province,
+                `"${t.district}"`,
+                t.category,
+                t.cida,
+                `"${t.cost}"`,
+                `"${t.security}"`,
+                t.closingDate,
+                t.paperDate
+            ]);
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Dinamina_Tenders_${TODAY_STR}.csv`;
+            link.click();
+            showToast('📊 CSV වාර්තාව බාගත වෙමින් පවතී...', 'success');
+        }
+
+        // Custom Toast Notification (No alert())
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bgClass = 'bg-navy-900 text-white border-slate-700';
+            if (type === 'success') bgClass = 'bg-emerald-700 text-white border-emerald-500';
+            if (type === 'error') bgClass = 'bg-rose-700 text-white border-rose-500';
+
+            toast.className = `pointer-events-auto border px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 ${bgClass}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // HTML Escaping for XSS Safety
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
